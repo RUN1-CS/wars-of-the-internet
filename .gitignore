@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Generated wiki output
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
