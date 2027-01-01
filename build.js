@@ -42,6 +42,22 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function decodeHtml(str) {
+  return str
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
+}
+
+function renderMermaid(contentHtml) {
+  return contentHtml.replace(
+    /<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g,
+    (_, code) => `<div class="mermaid">${decodeHtml(code)}</div>`,
+  );
+}
+
 function renderLayout({ title, meta, navHtml, contentHtml }) {
   const metaRows = Object.entries(meta)
     .filter(([k]) => k !== "title")
@@ -67,7 +83,12 @@ function renderLayout({ title, meta, navHtml, contentHtml }) {
     a { color: var(--accent); }
     .broken-link { color: #f87171; border-bottom: 1px dashed #f87171; }
     .meta { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; color: var(--muted); font-size: 0.9rem; border-bottom: 1px solid #334155; padding-bottom: 0.75rem; }
+    .mermaid { margin: 1.5rem 0; overflow-x: auto; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "dark" });
+  </script>
 </head>
 <body>
   <aside>
@@ -103,7 +124,7 @@ async function build() {
 
   for (const page of pages) {
     const linkedMd = replaceWikiLinks(page.body, validSlugs);
-    const contentHtml = marked.parse(linkedMd);
+    const contentHtml = renderMermaid(marked.parse(linkedMd));
     const html = renderLayout({
       title: page.title,
       meta: page.meta,

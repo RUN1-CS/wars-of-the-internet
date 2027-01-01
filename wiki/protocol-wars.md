@@ -9,6 +9,20 @@ related: [browser-wars]
 
 A clash between top-down committee networking specifications (**OSI**) and pragmatic, interoperable implementations (**TCP/IP**). The conflict was partly about architecture, but also about standards process, government procurement, commercial interests, and which network would become the internet.
 
+## Before, War, and Outcome
+
+```mermaid
+flowchart LR
+  P0["Before:<br/>OSI offered a complete top-down model while TCP/IP had working implementations"]
+  P1["War:<br/>committee specifications vs. rough consensus and running code"]
+  P2["Outcome:<br/>TCP/IP became the internet's common layer; OSI remained a reference model"]
+  P0 --> P1 --> P2
+  P2 --> PA["Routing and transport"]
+  P2 --> PB["Application protocols"]
+  P2 --> PC["Internet growth and interoperability"]
+  P2 --> PD["Enterprise and government networking"]
+```
+
 ## OSI: A Complete Reference Model
 
 The Open Systems Interconnection model organized networking into seven layers: physical, data link, network, transport, session, presentation, and application. OSI was intended to create a vendor-neutral architecture in which products from different companies could interoperate.

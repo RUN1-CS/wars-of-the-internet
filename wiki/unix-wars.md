@@ -14,6 +14,20 @@ The **Unix Wars** of the 1980s and 1990s centered on incompatible commercial UNI
 - **Factions:** AT&T System V, BSD derivatives, OSF, X/Open, POSIX, SunOS/Solaris, HP-UX, AIX, and later Linux distributions.
 - **Outcome:** POSIX eased portability, while Linux and permissive/copyleft ecosystems reshaped server dominance.
 
+## Before, War, and Outcome
+
+```mermaid
+flowchart LR
+  U0["Before:<br/>commercial Unix variants were incompatible and vendor-controlled"]
+  U1["War:<br/>BSD vs. System V, licensing disputes, and standards battles"]
+  U2["Outcome:<br/>POSIX portability, BSD influence, and Linux ecosystem growth"]
+  U0 --> U1 --> U2
+  U2 --> UA["Servers and cloud infrastructure"]
+  U2 --> UB["Embedded systems"]
+  U2 --> UC["Networking and operating systems"]
+  U2 --> UD["Open-source licensing"]
+```
+
 ## A Family of Incompatible Systems
 
 Unix originated at Bell Labs and was later distributed to universities and commercial vendors. BSD grew from Berkeley's enhancements, while AT&T developed System V. Both families added different system calls, compiler behavior, filesystem features, networking APIs, and administration tools.

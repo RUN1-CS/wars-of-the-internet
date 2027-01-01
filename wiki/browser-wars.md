@@ -9,6 +9,20 @@ related: [protocol-wars, unix-wars]
 
 The **Browser Wars** span multiple waves of competition over rendering engines, JavaScript APIs, standards compliance, security, privacy, and distribution gatekeeping. Because the browser is both a document viewer and a platform for applications, browser competition has repeatedly influenced the wider internet.
 
+## Before, War, and Outcome
+
+```mermaid
+flowchart LR
+  B0["Before:<br/>Netscape and IE competed for the browser's role as a client"]
+  B1["War:<br/>distribution, proprietary features, standards, and engine competition"]
+  B2["Outcome:<br/>faster standards-based browsers, Chromium scale, and alternative engines"]
+  B0 --> B1 --> B2
+  B2 --> BA["Web applications"]
+  B2 --> BB["JavaScript and CSS"]
+  B2 --> BC["Search, advertising, and privacy"]
+  B2 --> BD["App stores and platform control"]
+```
+
 ## First Wave: Netscape vs. Internet Explorer
 
 Netscape Navigator became an early symbol of the commercial web. Microsoft entered with Internet Explorer and used its control of Windows, OEM agreements, and free distribution to gain market share. Both sides added proprietary HTML and JavaScript features, creating compatibility problems for web authors.
