@@ -20,16 +20,22 @@ function parseFrontmatter(raw) {
   return { meta, body: match[2] };
 }
 
-function replaceWikiLinks(markdown, validSlugs) {
+function relativeHref(fromOutputPath, toOutputPath) {
+  return path.posix.relative(path.posix.dirname(fromOutputPath), toOutputPath);
+}
+
+function replaceWikiLinks(markdown, validSlugs, currentOutputPath) {
   return markdown.replace(
     /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
     (_, target, label) => {
       const slug = target.trim().toLowerCase().replace(/\s+/g, "-");
       const text = (label ?? target).trim();
-      if (!validSlugs.has(slug)) {
+      const targetOutputPath = validSlugs.get(slug);
+      if (!targetOutputPath) {
         return `<span class="broken-link" title="Missing page">${escapeHtml(text)}</span>`;
       }
-      return `<a href="./${slug}.html">${escapeHtml(text)}</a>`;
+      const href = relativeHref(currentOutputPath, targetOutputPath);
+      return `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
     },
   );
 }
@@ -40,6 +46,22 @@ function escapeHtml(str) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function decodeHtml(str) {
+  return str
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
+}
+
+function renderMermaid(contentHtml) {
+  return contentHtml.replace(
+    /<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g,
+    (_, code) => `<div class="mermaid">${decodeHtml(code)}</div>`,
+  );
 }
 
 function renderLayout({ title, meta, navHtml, contentHtml }) {
@@ -67,7 +89,12 @@ function renderLayout({ title, meta, navHtml, contentHtml }) {
     a { color: var(--accent); }
     .broken-link { color: #f87171; border-bottom: 1px dashed #f87171; }
     .meta { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; color: var(--muted); font-size: 0.9rem; border-bottom: 1px solid #334155; padding-bottom: 0.75rem; }
+    .mermaid { margin: 1.5rem 0; overflow-x: auto; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: "dark" });
+  </script>
 </head>
 <body>
   <aside>
@@ -84,33 +111,89 @@ function renderLayout({ title, meta, navHtml, contentHtml }) {
 
 async function build() {
   await fs.mkdir(OUT_DIR, { recursive: true });
-  const files = (await fs.readdir(WIKI_DIR))
-    .filter((f) => f.endsWith(".md"))
-    .sort();
+  const files = [];
+  async function collectMarkdownFiles(dir) {
+    const entries = await fs.readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await collectMarkdownFiles(fullPath);
+      } else if (entry.name.endsWith(".md")) {
+        files.push(fullPath);
+      }
+    }
+  }
+  await collectMarkdownFiles(WIKI_DIR);
+  files.sort();
 
   const pages = [];
   for (const file of files) {
-    const slug = file.replace(/\.md$/, "").toLowerCase();
-    const raw = await fs.readFile(path.join(WIKI_DIR, file), "utf8");
+    const relativePath = path
+      .relative(WIKI_DIR, file)
+      .split(path.sep)
+      .join("/");
+    const slug = path.basename(relativePath, ".md").toLowerCase();
+    const category = path.posix.dirname(relativePath);
+    const outputPath =
+      category === "." ? "index.html" : `${category}/${slug}.html`;
+    const raw = await fs.readFile(file, "utf8");
     const { meta, body } = parseFrontmatter(raw);
-    pages.push({ slug, title: meta.title || slug, meta, body });
+    pages.push({
+      slug,
+      title: meta.title || slug,
+      meta,
+      body,
+      outputPath,
+    });
   }
 
-  const validSlugs = new Set(pages.map((p) => p.slug));
-  const navHtml = pages
-    .map((p) => `<a href="./${p.slug}.html">${escapeHtml(p.title)}</a>`)
-    .join("");
+  const validSlugs = new Map(pages.map((p) => [p.slug, p.outputPath]));
+  const pageBySlug = new Map(pages.map((p) => [p.slug, p]));
+  const coreSlugs = [
+    "editor-war",
+    "unix-wars",
+    "browser-wars",
+    "protocol-wars",
+  ];
+  const additionalSlugs = [
+    "framework-wars",
+    "search-engine-wars",
+    "social-network-wars",
+    "app-store-wars",
+    "content-format-wars",
+    "open-source-license-wars",
+    "dns-cdn-wars",
+  ];
+  const navLink = (slug) => {
+    const page = pageBySlug.get(slug);
+    return page
+      ? `<a href="${escapeHtml(relativeHref(navCurrentOutputPath, page.outputPath))}">${escapeHtml(page.title)}</a>`
+      : "";
+  };
+  let navCurrentOutputPath;
+  const buildNavHtml = (currentOutputPath) => {
+    navCurrentOutputPath = currentOutputPath;
+    return (
+      `<a href="${escapeHtml(relativeHref(currentOutputPath, "index.html"))}">Wiki Index</a>` +
+      `<h3>Core Wars</h3>` +
+      coreSlugs.map(navLink).join("") +
+      `<h3>Additional Internet Wars</h3>` +
+      additionalSlugs.map(navLink).join("")
+    );
+  };
 
   for (const page of pages) {
-    const linkedMd = replaceWikiLinks(page.body, validSlugs);
-    const contentHtml = marked.parse(linkedMd);
+    const linkedMd = replaceWikiLinks(page.body, validSlugs, page.outputPath);
+    const contentHtml = renderMermaid(marked.parse(linkedMd));
     const html = renderLayout({
       title: page.title,
       meta: page.meta,
-      navHtml,
+      navHtml: buildNavHtml(page.outputPath),
       contentHtml,
     });
-    await fs.writeFile(path.join(OUT_DIR, `${page.slug}.html`), html, "utf8");
+    const outputFile = path.join(OUT_DIR, ...page.outputPath.split("/"));
+    await fs.mkdir(path.dirname(outputFile), { recursive: true });
+    await fs.writeFile(outputFile, html, "utf8");
   }
 
   console.log(`Built ${pages.length} wiki pages in ${OUT_DIR}`);

@@ -14,6 +14,20 @@ The **Editor War** is the perennial rivalry between modal editors (**vi**, **Vim
 - **vi / Vim / Neovim:** Modal editing, composable commands, fast keyboard navigation, and broad availability on remote servers.
 - **Emacs:** A self-documenting Lisp runtime, deep extensibility, and integration with mail, terminals, documentation, and development tools.
 
+## Before, War, and Outcome
+
+```mermaid
+flowchart LR
+  E0["Before:<br/>vi and Emacs established separate editing traditions"]
+  E1["War:<br/>modal, composable editing vs. extensible Lisp environments"]
+  E2["Outcome:<br/>neither eliminated the other; both ideas spread"]
+  E0 --> E1 --> E2
+  E2 --> EA["Developer tooling"]
+  E2 --> EB["IDE keybindings"]
+  E2 --> EC["Plugins and extensibility"]
+  E2 --> ED["Remote and server editing"]
+```
+
 ## Why They Differ
 
 Vi's modal design separates navigation and insertion. A user can issue short commands that compose into powerful editing operations, and the interface remains efficient without a mouse. Vim preserved vi's core behavior while adding scripting, plugins, better visuals, and a large ecosystem. Neovim later focused on asynchronous plugins, embedded Lua, and easier integration with modern tooling.
